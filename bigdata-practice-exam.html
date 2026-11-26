@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big Data Practice Exam — Daniel Hagimont Style</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --code-bg: #0b1120;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 96px;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .progress-text {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .progress-text strong {
+      color: var(--text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .timer-box.low {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #0f172a;
+    }
+
+    button.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #052e16;
+    }
+
+    button.danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 920px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+    }
+
+    .exam-header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .exam-header h1 {
+      font-size: 26px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .exam-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .meta-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    .meta-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .instructions {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .instructions ul {
+      margin-left: 18px;
+      margin-top: 6px;
+    }
+
+    .student-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .student-row input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .student-row input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Section Headers */
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .section-points {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--warning);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Scenario Box */
+    .scenario-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .scenario-box pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 10px 0;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .scenario-box ul {
+      margin-left: 20px;
+      margin-top: 6px;
+      color: #cbd5e1;
+    }
+
+    /* Question Card */
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.answered {
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .q-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .q-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .q-slide {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .q-pts {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .q-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #7dd3fc;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      resize: vertical;
+      min-height: 110px;
+      font-family: inherit;
+    }
+
+    textarea.code-input {
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 13px;
+      min-height: 185px;
+      tab-size: 4;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+
+    .q-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      margin-right: 6px;
+    }
+
+    .question-card.answered .status-dot {
+      background: var(--success);
+    }
+
+    /* Submit / Export Panel */
+    .submit-panel {
+      margin-top: 32px;
+      background: linear-gradient(135deg, #1e293b 0%, #162032 100%);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .submit-panel h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .submit-panel p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      max-width: 660px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .submit-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .submit-actions button {
+      padding: 11px 20px;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--success);
+      color: #052e16;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .saved-indicator {
+      font-size: 12px;
+      color: var(--success);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .saved-indicator.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation & Status Bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="badge">BIG DATA EXAM</span>
+      <span class="progress-text">Đã làm: <strong id="answeredCount">0</strong> / <strong id="totalCount">14</strong> câu</span>
+      <span class="saved-indicator" id="savedIndicator">✓ Đã tự động lưu</span>
+    </div>
+    <div class="topbar-right">
+      <div class="timer-box" id="timerBox">
+        ⏱ <span id="timerDisplay">90:00</span>
+      </div>
+      <button id="timerToggleBtn" onclick="toggleTimer()">Bắt đầu</button>
+      <button onclick="resetTimer()">Reset giờ</button>
+      <button class="primary" onclick="copyMarkdown()">📋 Copy bài làm</button>
+      <button onclick="downloadMarkdown()">💾 Tải file .md</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Exam Header -->
+    <header class="exam-header">
+      <h1>Big Data — Practice Exam</h1>
+      <div class="exam-subtitle">
+        Designed based on Daniel Hagimont's 4 Lectures (Intro, Hadoop, Spark, Spark Streaming) &amp; Past Exams (2018, 2020)
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><span>Duration</span>1h30 (Recommended)</div>
+        <div class="meta-item"><span>Total Score</span>20 Points</div>
+        <div class="meta-item"><span>Documents</span>Allowed (Open-book)</div>
+        <div class="meta-item"><span>Language</span>EN or VI for theory / Java for code</div>
+      </div>
+
+      <div class="instructions">
+        <strong>Hướng dẫn làm bài &amp; nộp chấm:</strong>
+        <ul>
+          <li>Bài làm được <strong>tự động lưu</strong> trên trình duyệt (localStorage), bạn có thể làm tiếp bất cứ lúc nào.</li>
+          <li>Với câu hỏi lý thuyết (Part 1), trả lời ngắn gọn, đúng trọng tâm bằng <strong>tiếng Anh hoặc tiếng Việt</strong> đều được.</li>
+          <li>Với câu hỏi code (Part 2 &amp; Part 3), viết bằng <strong>Java Spark API</strong> (hỗ trợ nhấn phím <code>Tab</code> để thụt lề trong ô code).</li>
+          <li>Khi làm xong, bấm <strong>"📋 Copy bài làm"</strong> rồi dán vào khung chat, hoặc bấm <strong>"💾 Tải file .md"</strong> lưu vào thư mục <code>BigData Hagimont</code> rồi nhắn mình chấm điểm chi tiết từng câu!</li>
+        </ul>
+      </div>
+
+      <div class="student-row">
+        <input type="text" id="studentName" placeholder="Họ và tên (tuỳ chọn)..." />
+      </div>
+    </header>
+
+    <!-- ==================== PART 1 ==================== -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Part 1 — Conceptual &amp; Course Questions</h2>
+        <span class="section-points">10 Points</span>
+      </div>
+
+      <!-- Q1 -->
+      <div class="question-card" data-qid="Q1">
+        <div class="q-header">
+          <div class="q-title">Q1. Explain the fundamental difference between <em>Batch mode</em> and <em>Streaming mode</em> in Big Data processing, and give one framework example for each.</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 1</span>
+            <span class="q-pts">1 pt</span>
+          </div>
+        </div>
+        <textarea id="Q1" placeholder="Write your concise answer here..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question-card" data-qid="Q2">
+        <div class="q-header">
+          <div class="q-title">Q2. In HDFS, files are split into large blocks (64/128 MB) and replicated (3 times by default). Give <strong>two reasons</strong> why blocks are replicated, and briefly state the roles of <code>NameNode</code>, <code>SecondaryNameNode</code>, and <code>DataNode</code>.</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 2</span>
+            <span class="q-pts">1.5 pts</span>
+          </div>
+        </div>
+        <textarea id="Q2" placeholder="Write your concise answer here..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question-card" data-qid="Q3">
+        <div class="q-header">
+          <div class="q-title">Q3. What is a <strong>Combiner</strong> in Hadoop MapReduce, where does it execute, and what problem does it solve? Can the <code>Reducer</code> class always be reused directly as a <code>Combiner</code>? Explain briefly.</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 2</span>
+            <span class="q-pts">1 pt</span>
+          </div>
+        </div>
+        <textarea id="Q3" placeholder="Write your concise answer here..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question-card" data-qid="Q4">
+        <div class="q-header">
+          <div class="q-title">Q4. Why is Spark significantly faster than Hadoop MapReduce (especially for iterative and parallel computation schemes)? Also, what do <strong>partitions</strong> correspond to during the execution of a Spark application reading from HDFS?</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 3</span>
+            <span class="q-pts">1.5 pts</span>
+          </div>
+        </div>
+        <textarea id="Q4" placeholder="Write your concise answer here..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question-card" data-qid="Q5">
+        <div class="q-header">
+          <div class="q-title">Q5. In Spark: (a) What is the essential difference between <code>map()</code> and <code>reduceByKey()</code> from the point of view of <strong>network communications</strong>? (b) What does it mean that transformations are <strong>lazily evaluated</strong>?</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 3</span>
+            <span class="q-pts">1.5 pts</span>
+          </div>
+        </div>
+        <textarea id="Q5" placeholder="Write your concise answer here..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="question-card" data-qid="Q6">
+        <div class="q-header">
+          <div class="q-title">Q6. (a) Why does updating a regular Driver variable (e.g., <code>int counter = 0; rdd.foreach(x -&gt; counter += x);</code>) fail in Spark, and what Spark mechanisms replace global variables? (b) Summarize in <strong>one sentence</strong> what is meant by <strong>scalability</strong> in Spark.</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 3</span>
+            <span class="q-pts">1 pt</span>
+          </div>
+        </div>
+        <textarea id="Q6" placeholder="Write your concise answer here..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="question-card" data-qid="Q7">
+        <div class="q-header">
+          <div class="q-title">Q7. Explain the fundamental difference between <strong>Spark</strong> and <strong>Spark Streaming</strong>. What is a <code>DStream</code> internally, and why must you allocate at least 2 threads/cores (e.g., <code>local[2]</code>) when using <code>socketTextStream()</code> locally?</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 4</span>
+            <span class="q-pts">1.5 pts</span>
+          </div>
+        </div>
+        <textarea id="Q7" placeholder="Write your concise answer here..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="question-card" data-qid="Q8">
+        <div class="q-header">
+          <div class="q-title">Q8. In Spark Streaming, why is <strong>checkpointing</strong> required for stateful transformations such as <code>updateStateByKey()</code> or <code>reduceByKeyAndWindow()</code>, and how does <code>JavaStreamingContext.getOrCreate(dir, createFunc)</code> enable recovery after a crash?</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 4</span>
+            <span class="q-pts">1 pt</span>
+          </div>
+        </div>
+        <textarea id="Q8" placeholder="Write your concise answer here..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PART 2 ==================== -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Part 2 — Spark Programming Problem (Batch)</h2>
+        <span class="section-points">7 Points</span>
+      </div>
+
+      <div class="scenario-box">
+        <strong>Problem Statement — Music Streaming Logs:</strong>
+        <p style="margin-top:6px;">
+          We consider a very large log file stored in HDFS recording all song playbacks on a music streaming platform.
+          Each line of the file represents one playback event with the following comma-separated format:
+        </p>
+        <pre>userid,songid,artistid,duration</pre>
+        <ul>
+          <li><code>userid</code> (String): identifier of the user</li>
+          <li><code>songid</code> (String): identifier of the song</li>
+          <li><code>artistid</code> (String): identifier of the artist</li>
+          <li><code>duration</code> (Integer): listening duration in seconds for this playback event</li>
+        </ul>
+        <p style="margin-top:10px;">
+          You may extract fields from a line <code>s</code> using <code>s.split(",")[0]</code>, <code>s.split(",")[1]</code>, etc., and parse integers with <code>Integer.parseInt(...)</code>.
+          Assume your Spark program already has the following RDD initialized from HDFS:
+        </p>
+        <pre>JavaRDD&lt;String&gt; data = sc.textFile(inputFile);</pre>
+      </div>
+
+      <!-- Q9 -->
+      <div class="question-card" data-qid="Q9">
+        <div class="q-header">
+          <div class="q-title">Q9. Give the Java implementation of a <code>PairFunction</code> named <code>GetArtistDuration</code> that extracts <code>(artistid, duration)</code> from a line, and write the Spark code that computes the <strong>total listening duration per artist</strong>.</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 3 / Exam 2018 &amp; 2020</span>
+            <span class="q-pts">1.5 pts</span>
+          </div>
+        </div>
+        <textarea id="Q9" class="code-input" placeholder="// 1. PairFunction GetArtistDuration&#10;class GetArtistDuration implements PairFunction<...> {&#10;    ...&#10;}&#10;&#10;// 2. Spark code computing total duration per artist&#10;JavaPairRDD<String, Integer> totalDurations = ..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="question-card" data-qid="Q10">
+        <div class="q-header">
+          <div class="q-title">Q10. Complete the Spark program from Q9 to find and display the <strong>top 3 most-listened artists</strong> globally (highest total listening duration).</div>
+          <div class="q-tags">
+            <span class="q-slide">Exam 2020</span>
+            <span class="q-pts">1.5 pts</span>
+          </div>
+        </div>
+        <div class="q-hint">Hint: You may use <code>mapToPair()</code> (to swap key/value), <code>sortByKey(false)</code>, and <code>take(n)</code> described in the lecture.</div>
+        <textarea id="Q10" class="code-input" placeholder="// Continuing from totalDurations (JavaPairRDD<String, Integer>)..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="question-card" data-qid="Q11">
+        <div class="q-header">
+          <div class="q-title">Q11. Each artist has a <strong>variable number of playback records</strong>. Write a <code>PairFunction</code> (and briefly explain what it returns) and the Spark program that computes the <strong>average listening duration per playback</strong> for each artist.</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 3 / Exam 2018</span>
+            <span class="q-pts">2 pts</span>
+          </div>
+        </div>
+        <div class="q-hint">Hint: Prefer a single-pass solution using <code>Tuple2&lt;Integer, Integer&gt;</code> with <code>reduceByKey()</code> and <code>mapValues()</code> (or explain your approach clearly).</div>
+        <textarea id="Q11" class="code-input" placeholder="// Explanation of what the PairFunction returns:&#10;// ...&#10;&#10;// Java PairFunction + Spark program:&#10;"></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="question-card" data-qid="Q12">
+        <div class="q-header">
+          <div class="q-title">Q12. Write the Spark program that computes, for each artist, the <strong>number of distinct users</strong> who have listened to that artist at least once.</div>
+          <div class="q-tags">
+            <span class="q-slide">Exam 2020</span>
+            <span class="q-pts">2 pts</span>
+          </div>
+        </div>
+        <div class="q-hint">Hint: Any RDD supports the <code>distinct()</code> transformation, which removes duplicate elements.</div>
+        <textarea id="Q12" class="code-input" placeholder="// Spark program computing distinct users per artist..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PART 3 ==================== -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Part 3 — Spark Streaming Problem</h2>
+        <span class="section-points">3 Points</span>
+      </div>
+
+      <div class="scenario-box">
+        <strong>Live Stream Scenario:</strong>
+        <p style="margin-top:6px;">
+          Now suppose the same playback records (<code>userid,songid,artistid,duration</code>) arrive continuously as a live TCP stream on <code>localhost:9999</code>.
+          We create a <code>JavaStreamingContext</code> with a batch interval of <strong>10 seconds</strong> and reuse your <code>GetArtistDuration</code> function from Q9.
+        </p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="question-card" data-qid="Q13">
+        <div class="q-header">
+          <div class="q-title">Q13. Write a Spark Streaming program (Java) that computes and prints the <strong>most-listened artist (highest total duration) over the last 1 hour</strong>, updated every <strong>5 minutes</strong>.</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 4</span>
+            <span class="q-pts">1.5 pts</span>
+          </div>
+        </div>
+        <div class="q-hint">Hint: Use <code>reduceByKeyAndWindow(...)</code> and <code>reduce(...)</code> on the resulting DStream, then <code>print()</code>, <code>start()</code>, and <code>awaitTermination()</code>.</div>
+        <textarea id="Q13" class="code-input" placeholder="SparkConf conf = new SparkConf().setAppName(&quot;TopArtistStreaming&quot;).setMaster(&quot;local[2]&quot;);&#10;JavaStreamingContext jsc = new JavaStreamingContext(conf, Durations.seconds(10));&#10;// Complete the program..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="question-card" data-qid="Q14">
+        <div class="q-header">
+          <div class="q-title">Q14. How would you modify the streaming program to maintain the <strong>cumulative total listening duration per artist since the beginning of the stream</strong> (globally across all batches)? Write the required <code>updateFunction</code> (using <code>Optional&lt;Integer&gt;</code>) and the key lines (including checkpointing).</div>
+          <div class="q-tags">
+            <span class="q-slide">Slide 4</span>
+            <span class="q-pts">1.5 pts</span>
+          </div>
+        </div>
+        <textarea id="Q14" class="code-input" placeholder="// 1. updateFunction using Function2<List<Integer>, Optional<Integer>, Optional<Integer>>&#10;&#10;// 2. Key streaming lines (checkpoint + updateStateByKey)..."></textarea>
+        <div class="q-footer">
+          <span><span class="status-dot"></span><span class="status-label">Chưa trả lời</span></span>
+          <span class="char-count">0 ký tự</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Submit / Export Panel -->
+    <div class="submit-panel">
+      <h3>Nộp bài để chấm điểm (Submit for Grading)</h3>
+      <p>
+        Sau khi hoàn thành, bấm <strong>Copy bài làm (Markdown)</strong> để dán trực tiếp vào chat,
+        hoặc <strong>Tải file .md</strong> lưu vào thư mục bài học rồi nhắn mình chấm điểm + nhận xét chi tiết từng câu!
+      </p>
+      <div class="submit-actions">
+        <button class="primary" onclick="copyMarkdown()">📋 Copy bài làm (Markdown)</button>
+        <button class="success" onclick="downloadMarkdown()">💾 Tải file my-bigdata-answers.md</button>
+        <button class="danger" onclick="clearAll()">🗑 Xóa toàn bộ bài làm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã copy bài làm! Hãy dán vào khung chat để chấm điểm.</div>
+
+  <script>
+    const STORAGE_KEY = "bigdata_hagimont_exam_v1";
+    const QUESTION_META = [
+      { id: "Q1",  pts: "1 pt",    title: "Batch mode vs Streaming mode (+ examples)", isCode: false },
+      { id: "Q2",  pts: "1.5 pts", title: "HDFS block replication (2 reasons) & NameNode/SecondaryNameNode/DataNode roles", isCode: false },
+      { id: "Q3",  pts: "1 pt",    title: "Hadoop Combiner (what/where/benefit & Reducer reuse)", isCode: false },
+      { id: "Q4",  pts: "1.5 pts", title: "Spark vs Hadoop speed & Spark partitions vs HDFS", isCode: false },
+      { id: "Q5",  pts: "1.5 pts", title: "map() vs reduceByKey() network comms & Lazy evaluation", isCode: false },
+      { id: "Q6",  pts: "1 pt",    title: "Driver variable closure bug, Broadcast/Accumulator & Spark scalability", isCode: false },
+      { id: "Q7",  pts: "1.5 pts", title: "Spark vs Spark Streaming, DStream & local[2] requirement", isCode: false },
+      { id: "Q8",  pts: "1 pt",    title: "Checkpointing requirement & JavaStreamingContext.getOrCreate()", isCode: false },
+      { id: "Q9",  pts: "1.5 pts", title: "PairFunction GetArtistDuration + Total listening duration per artist", isCode: true },
+      { id: "Q10", pts: "1.5 pts", title: "Top 3 most-listened artists (sortByKey + take)", isCode: true },
+      { id: "Q11", pts: "2 pts",   title: "Average listening duration per playback per artist (PairFunction + Spark)", isCode: true },
+      { id: "Q12", pts: "2 pts",   title: "Number of distinct users per artist (distinct)", isCode: true },
+      { id: "Q13", pts: "1.5 pts", title: "Spark Streaming: Most-listened artist over last 1h, slide 5min", isCode: true },
+      { id: "Q14", pts: "1.5 pts", title: "Spark Streaming: Global cumulative duration per artist (updateStateByKey + checkpoint)", isCode: true }
+    ];
+
+    // Timer state (90 minutes = 5400s)
+    let remainingSeconds = 90 * 60;
+    let timerInterval = null;
+    let saveToastTimeout = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById("timerDisplay").textContent = formatTime(remainingSeconds);
+      const box = document.getElementById("timerBox");
+      if (remainingSeconds <= 600) box.classList.add("low");
+      else box.classList.remove("low");
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Tiếp tục";
+      } else {
+        btn.textContent = "Tạm dừng";
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "Hết giờ";
+            showToast("⏰ Hết thời gian làm bài!");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      remainingSeconds = 90 * 60;
+      updateTimerUI();
+      document.getElementById("timerToggleBtn").textContent = "Bắt đầu";
+    }
+
+    // Update progress & card state
+    function updateProgress() {
+      let answered = 0;
+      QUESTION_META.forEach(q => {
+        const el = document.getElementById(q.id);
+        const card = el.closest(".question-card");
+        const val = el.value.trim();
+        const statusLabel = card.querySelector(".status-label");
+        const charCount = card.querySelector(".char-count");
+        charCount.textContent = `${el.value.length} ký tự`;
+        if (val.length > 0) {
+          answered++;
+          card.classList.add("answered");
+          statusLabel.textContent = "Đã trả lời";
+        } else {
+          card.classList.remove("answered");
+          statusLabel.textContent = "Chưa trả lời";
+        }
+      });
+      document.getElementById("answeredCount").textContent = answered;
+      document.getElementById("totalCount").textContent = QUESTION_META.length;
+    }
+
+    // Save & load localStorage
+    function saveState() {
+      const data = {
+        studentName: document.getElementById("studentName").value,
+        answers: {},
+        updatedAt: new Date().toISOString()
+      };
+      QUESTION_META.forEach(q => {
+        data.answers[q.id] = document.getElementById(q.id).value;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+      const indicator = document.getElementById("savedIndicator");
+      indicator.classList.add("show");
+      clearTimeout(saveToastTimeout);
+      saveToastTimeout = setTimeout(() => indicator.classList.remove("show"), 1500);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.studentName) document.getElementById("studentName").value = data.studentName;
+        if (data.answers) {
+          QUESTION_META.forEach(q => {
+            if (typeof data.answers[q.id] === "string") {
+              document.getElementById(q.id).value = data.answers[q.id];
+            }
+          });
+        }
+      } catch (e) {
+        console.error("Failed to load saved state:", e);
+      }
+    }
+
+    // Build clean Markdown export for grading
+    function buildMarkdown() {
+      const name = document.getElementById("studentName").value.trim() || "Student";
+      const now = new Date().toLocaleString();
+      let md = `# Big Data Practice Exam — Submission\n\n`;
+      md += `- **Student:** ${name}\n`;
+      md += `- **Submitted at:** ${now}\n\n---\n\n`;
+
+      QUESTION_META.forEach(q => {
+        const ans = document.getElementById(q.id).value.trim();
+        md += `### ${q.id} (${q.pts}) — ${q.title}\n\n`;
+        if (!ans) {
+          md += `*(No answer provided)*\n\n`;
+        } else if (q.isCode) {
+          md += "```java\n" + ans + "\n```\n\n";
+        } else {
+          md += ans + "\n\n";
+        }
+      });
+
+      return md;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    async function copyMarkdown() {
+      const md = buildMarkdown();
+      try {
+        await navigator.clipboard.writeText(md);
+        showToast("✓ Đã copy bài làm! Dán vào chat để mình chấm điểm nhé.");
+      } catch (err) {
+        // Fallback
+        const ta = document.createElement("textarea");
+        ta.value = md;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("✓ Đã copy bài làm! Dán vào chat để mình chấm điểm nhé.");
+      }
+    }
+
+    function downloadMarkdown() {
+      const md = buildMarkdown();
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "my-bigdata-answers.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("💾 Đã tải my-bigdata-answers.md! Bạn có thể lưu vào thư mục BigData Hagimont và nhắn mình chấm.");
+    }
+
+    function clearAll() {
+      if (!confirm("Bạn có chắc muốn xóa toàn bộ câu trả lời đã nhập không?")) return;
+      document.getElementById("studentName").value = "";
+      QUESTION_META.forEach(q => {
+        document.getElementById(q.id).value = "";
+      });
+      localStorage.removeItem(STORAGE_KEY);
+      updateProgress();
+      showToast("🗑 Đã xóa toàn bộ bài làm.");
+    }
+
+    // Enable Tab indentation inside code textareas
+    document.querySelectorAll("textarea.code-input").forEach(ta => {
+      ta.addEventListener("keydown", function (e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = start + 4;
+          saveState();
+          updateProgress();
+        }
+      });
+    });
+
+    // Attach listeners
+    document.getElementById("studentName").addEventListener("input", saveState);
+    QUESTION_META.forEach(q => {
+      const el = document.getElementById(q.id);
+      el.addEventListener("input", () => {
+        saveState();
+        updateProgress();
+      });
+    });
+
+    // Initialize
+    loadState();
+    updateProgress();
+    updateTimerUI();
+  </script>
+</body>
+</html>

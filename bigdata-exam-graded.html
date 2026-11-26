@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kết Quả Chấm Bài &amp; Chữa Lỗi — Big Data Practice Exam</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --yellow: #f59e0b;
+      --yellow-bg: rgba(245, 158, 11, 0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --code-bg: #0b1120;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 28px 18px 80px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Header & Scoreboard */
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: 25px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .total-score-pill {
+      background: rgba(56, 189, 248, 0.14);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 22px;
+      text-align: center;
+      min-width: 185px;
+    }
+
+    .total-score-pill .big {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .total-score-pill .small {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+
+    .stat-card .label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-card .val {
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Key Takeaways Box */
+    .takeaways {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .takeaways h3 {
+      color: var(--yellow);
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .takeaways ul {
+      margin-left: 18px;
+      font-size: 13.8px;
+      color: #e2e8f0;
+    }
+
+    .takeaways li { margin-bottom: 5px; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 22px 0;
+    }
+
+    .filter-btn {
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Section Title */
+    .section-title {
+      font-size: 19px;
+      color: var(--accent);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      margin: 30px 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .section-title span {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Question Review Card */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .q-card.status-good { border-left: 4px solid var(--green); }
+    .q-card.status-partial { border-left: 4px solid var(--yellow); }
+    .q-card.status-bad { border-left: 4px solid var(--red); }
+
+    .q-head {
+      padding: 16px 20px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .q-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .q-prompt {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .score-badge {
+      flex-shrink: 0;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-good .score-badge { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.4); }
+    .status-partial .score-badge { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(245,158,11,0.4); }
+    .status-bad .score-badge { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+
+    .q-body {
+      padding: 18px 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .block {
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 13.8px;
+    }
+
+    .block-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .block-student {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+    }
+    .block-student .block-label { color: var(--muted); }
+
+    .block-feedback {
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .block-feedback .block-label { color: var(--yellow); }
+    .block-feedback ul { margin-left: 18px; }
+    .block-feedback li { margin-bottom: 4px; }
+
+    .block-answer {
+      background: rgba(34, 197, 94, 0.07);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .block-answer .block-label { color: var(--green); }
+    .block-answer ul { margin-left: 18px; }
+    .block-answer li { margin-bottom: 4px; }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin-top: 6px;
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #7dd3fc;
+    }
+
+    .empty-ans {
+      font-style: italic;
+      color: #f87171;
+    }
+
+    .skipped-note {
+      margin-top: 28px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: var(--muted);
+      font-size: 13.8px;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Scoreboard Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>Kết Quả Chấm Bài &amp; Chữa Lỗi Chi Tiết</h1>
+          <div class="hero-sub">Big Data Practice Exam (Slide 1–4 &amp; Exam 2018, 2020 — Daniel Hagimont) • Bỏ qua Part 3 (Q13–Q14)</div>
+        </div>
+        <div class="total-score-pill">
+          <div class="big">10.0 / 17.0</div>
+          <div class="small">Quy đổi thang 20: <strong>11.8 / 20</strong></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Part 1 — Lý thuyết (Q1–Q8)</div>
+          <div class="val" style="color: var(--yellow);">6.25 / 10.0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Part 2 — Spark Code (Q9–Q12)</div>
+          <div class="val" style="color: var(--yellow);">3.75 / 7.0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Part 3 — Streaming Code</div>
+          <div class="val" style="color: var(--muted);">Đã bỏ qua</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Câu đạt trọn điểm</div>
+          <div class="val" style="color: var(--green);">3 / 12 câu (Q1, Q7, Q8)</div>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>5 điểm trọng tâm cần sửa ngay trước khi đi thi</h3>
+        <ul>
+          <li><strong>Đọc kỹ đủ vế câu hỏi (Q4, Q5, Q9):</strong> Bạn bị mất điểm oan vì trả lời thiếu vế 2 ở Q4 (partitions trong Spark = block trong HDFS), thiếu code <code>reduceByKey</code> ở Q9, và hiểu nhầm trọng tâm câu Q5 (đề hỏi về <em>network communication / shuffle</em>, không phải kiểu RDD).</li>
+          <li><strong>Ôn lại 2 phần bị bỏ trống (Q3 &amp; Q6):</strong> Hadoop <strong>Combiner</strong>, <strong>Broadcast / Accumulator</strong> và khái niệm <strong>Scalability</strong> trong Spark (đề 2020 từng cho hẳn 2 điểm câu Scalability!).</li>
+          <li><strong>Không bao giờ gọi phép toán RDD bên trong <code>PairFunction.call()</code> (Q11):</strong> <code>call()</code> chỉ nhận <em>1 phần tử</em> (1 dòng text) và trả về <em>1 Tuple2</em>. Các phép <code>mapToPair</code>, <code>reduceByKey</code> phải viết ở ngoài trên RDD!</li>
+          <li><strong>Quên <code>reduceByKey</code> trước khi <code>sortByKey</code> (Q10):</strong> Phải cộng tổng duration theo từng artist trước rồi mới đảo cặp và sort; nếu không bạn chỉ đang tìm 3 <em>lượt nghe lẻ</em> dài nhất chứ không phải top 3 artist.</li>
+          <li><strong>Phân biệt Transformation vs Action (Q10):</strong> <code>take(3)</code> là <strong>Action</strong> nên trả về <code>List&lt;Tuple2&lt;Integer, String&gt;&gt;</code>, không phải <code>JavaPairRDD</code>.</li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- Filter Controls -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterCards('all', this)">Tất cả (12 câu)</button>
+      <button class="filter-btn" onclick="filterCards('fix', this)">Cần sửa / Bỏ trống (9 câu)</button>
+      <button class="filter-btn" onclick="filterCards('good', this)">Làm tốt (3 câu)</button>
+    </div>
+
+    <!-- ==================== PART 1 ==================== -->
+    <div class="section-title">
+      <div>Part 1 — Conceptual &amp; Course Questions</div>
+      <span>6.25 / 10.0 pts</span>
+    </div>
+
+    <!-- Q1 -->
+    <article class="q-card status-good" data-cat="good">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q1. Batch mode vs. Streaming mode (+ examples)</div>
+          <div class="q-prompt">Explain the fundamental difference between Batch mode and Streaming mode, and give one framework example for each.</div>
+        </div>
+        <div class="score-badge">1.0 / 1.0 pt</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          Batch mode: the data is not changed, but the function to process the data is changed (Spark)<br />
+          Steaming mode: the data is continuously stream, while the function to process is not changed (Spark Stream)
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét</div>
+          <ul>
+            <li><strong>Đúng trọn ý cốt lõi trong Slide 1 (trang 10)!</strong></li>
+            <li>Lưu ý chính tả nhỏ: <code>Streaming</code> (không phải <em>Steaming</em>), <code>Spark Streaming</code>. Trong slide thầy lấy ví dụ kinh điển là <strong>Hadoop</strong> (batch) và <strong>Storm / Spark Streaming</strong> (streaming), nhưng viết Spark cũng đúng.</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 1, p.10)</div>
+          <ul>
+            <li><strong>Batch mode:</strong> Data are initially stored in the cluster and do not change; various requests/queries are executed on these static data (<em>Data don't change / Requests change</em>). Example: <strong>Hadoop</strong>, <strong>Spark</strong>.</li>
+            <li><strong>Streaming mode:</strong> Data arrive continuously on the fly and are processed in real time by fixed treatments (<em>Data change / Requests don't change</em>). Example: <strong>Storm</strong>, <strong>Spark Streaming</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q2 -->
+    <article class="q-card status-partial" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q2. HDFS Block Replication &amp; Architecture</div>
+          <div class="q-prompt">Give two reasons why blocks are replicated (3x), and state the roles of NameNode, SecondaryNameNode, and DataNode.</div>
+        </div>
+        <div class="score-badge">1.25 / 1.5 pts</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          - The data is replicated to increase the fault tolerance. If a node fail, the block is still available in other nodes<br />
+          - Secondly, if 2 process need the same data, but a block is being used by a process, another process still can access in different blocks<br /><br />
+          NameNode: The Master node, get the req from users (write) and send to the Data Node, NameNode only contains meta data. the data is distributed to the datanode<br />
+          SecondaryNameNode: a backup of NameNode<br />
+          DataNode: Get req from NameNode, implement and return the result
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét &amp; Chữa lỗi</div>
+          <ul>
+            <li><strong>2 lý do replicate:</strong> Rất tốt! Lý do 1 (fault tolerance) chuẩn; lý do 2 nên diễn đạt rõ hơn là <strong>tăng tính song song / data locality / load balancing</strong> (nhiều task có thể đọc đồng thời các bản sao trên các DataNode khác nhau, và scheduler dễ đặt task gần nơi có sẵn block).</li>
+            <li><strong>Vai trò DataNode (-0.25):</strong> Bạn viết <em>"implement and return the result"</em> hơi dễ nhầm sang vai trò tính toán của YARN (NodeManager). Chính xác thì <strong>DataNode</strong> chỉ là daemon lưu trữ trên từng node, chịu trách nhiệm <strong>đọc/ghi các block trên local file system</strong>.</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 2, pp.8–9 &amp; Exam 2020)</div>
+          <ul>
+            <li><strong>Two reasons for replication:</strong> (1) <strong>Fault tolerance</strong>: if a node crashes, blocks remain available on other nodes. (2) <strong>Parallelism / Data locality</strong>: multiple tasks can read the same block concurrently from different DataNodes, and computations can be scheduled locally where a replica sits.</li>
+            <li><strong>NameNode:</strong> Global entry point / master daemon storing file metadata (logical hierarchy + block locations on DataNodes).</li>
+            <li><strong>SecondaryNameNode:</strong> Fault-tolerance standby/backup daemon that can replace the NameNode in case of failure.</li>
+            <li><strong>DataNode:</strong> Daemon running on each worker node that stores, reads, and writes HDFS blocks on the local filesystem.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q3 -->
+    <article class="q-card status-bad" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q3. Hadoop Combiner</div>
+          <div class="q-prompt">What is a Combiner, where does it execute, what problem does it solve, and can the Reducer always be reused as a Combiner?</div>
+        </div>
+        <div class="score-badge">0.0 / 1.0 pt</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          <span class="empty-ans">(Chưa trả lời)</span>
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét</div>
+          <ul>
+            <li>Câu này nằm ngay <strong>Slide 2 trang 17</strong> — rất hay hỏi trong đề vấn đáp hoặc tự luận ngắn. Bạn học thuộc 4 ý dưới đây nhé!</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 2, p.17)</div>
+          <ul>
+            <li><strong>What &amp; Where:</strong> A Combiner is a local aggregation function (with the same interface as a Reducer) executed <strong>at the output of each Mapper, on the same node as the Mapper</strong>, before Shuffle &amp; Sort.</li>
+            <li><strong>Benefit:</strong> It aggregates KV pairs with the same key locally to <strong>reduce network traffic / data transfer</strong> between Mappers and Reducers.</li>
+            <li><strong>Always reusable as Reducer?</strong> <strong>No.</strong> The Reducer can only be reused as a Combiner when the operation is <strong>associative and commutative</strong> (e.g., sum/count in WordCount). It <em>cannot</em> be reused directly for operations like <strong>average</strong> (since <code>avg(avg(a,b), c) ≠ avg(a,b,c)</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q4 -->
+    <article class="q-card status-partial" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q4. Spark vs. Hadoop Speed &amp; RDD Partitions</div>
+          <div class="q-prompt">Why is Spark faster than Hadoop? What do partitions correspond to during Spark execution reading from HDFS?</div>
+        </div>
+        <div class="score-badge">0.75 / 1.5 pts</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          Because Spark try to hold the data in RAM as long as possible, so it reduce the time of i/o to disk, especially when the data is write and then read again in a short amount of time
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét &amp; Chữa lỗi</div>
+          <ul>
+            <li><strong>Vế 1 (Tốc độ Spark):</strong> Đúng ý chính (giữ dữ liệu trong RAM, giảm disk I/O và serialization). Nên bổ sung thêm: Spark dùng <strong>1 JVM duy nhất trên mỗi node</strong> (Hadoop phải khởi chạy JVM mới cho mỗi job) và tối ưu cả 2 mô hình <strong>iterative</strong> lẫn <strong>parallel</strong>.</li>
+            <li><strong>Vế 2 (Bỏ sót -0.75):</strong> Bạn chưa trả lời câu <em>"partitions tương ứng với cái gì khi đọc từ HDFS"</em> — đây là câu từng ra nguyên vẹn <strong>2 điểm trong đề 2020</strong>!</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 3, pp.4–10 &amp; Exam 2020)</div>
+          <ul>
+            <li><strong>Why Spark is faster:</strong> Spark keeps intermediate/reused data <strong>in memory (RAM)</strong> as long as possible (avoiding costly HDFS disk reads/writes and serialization in iterative and parallel schemes) and executes in a <strong>single JVM per node</strong> instead of launching new JVMs for every job.</li>
+            <li><strong>Partitions:</strong> An RDD is split into fragments called <strong>partitions</strong> distributed across cluster nodes. When an RDD is created from an HDFS file, <strong>each partition corresponds to an HDFS block</strong>, allowing operations to be executed in parallel locally on the nodes storing those blocks.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q5 -->
+    <article class="q-card status-partial" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q5. <code>map()</code> vs <code>reduceByKey()</code> (Network) &amp; Lazy Evaluation</div>
+          <div class="q-prompt">(a) Essential difference between map() and reduceByKey() in terms of network communications. (b) What does lazy evaluation mean?</div>
+        </div>
+        <div class="score-badge">0.75 / 1.5 pts</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          map for RDD, reduceByKey for pairRDD.<br />
+          Lazy evaluation means that when we call transformation function, it is still not process the RDD to new RDD. It only produces new RDD when we use action
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét &amp; Chữa lỗi</div>
+          <ul>
+            <li><strong>Vế (a) — Lạc đề (-0.75):</strong> Câu hỏi nhấn mạnh <em>"from the point of view of network communications"</em> (giống hệt câu 2 điểm trong đề 2020!). Trả lời "map cho RDD, reduceByKey cho PairRDD" không nói đến mạng.</li>
+            <li><strong>Vế (b) — Lazy evaluation:</strong> Đúng hoàn toàn! (Có thể thêm lợi ích: giúp Spark gộp nhiều transformation chạy trong 1 lượt duyệt duy nhất để tối ưu.)</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 3, pp.11–14 &amp; Exam 2020)</div>
+          <ul>
+            <li><strong>(a) Network communications:</strong>
+              <ul>
+                <li><code>map()</code> is executed <strong>locally on each partition</strong> independently on the node holding the data → <strong>no network communication</strong> (no shuffle).</li>
+                <li><code>reduceByKey()</code> must group all pairs with the same key across all nodes/partitions → requires a <strong>shuffle (network data transfer)</strong> across the cluster.</li>
+              </ul>
+            </li>
+            <li><strong>(b) Lazy evaluation:</strong> Transformations do not execute immediately when called; they only record the lineage/computation plan. Data are actually loaded and computed only when an <strong>Action</strong> is invoked, allowing Spark to optimize and pipeline transformations in a single pass.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q6 -->
+    <article class="q-card status-bad" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q6. Driver Variables, Broadcast/Accumulator &amp; Scalability</div>
+          <div class="q-prompt">(a) Why does updating a Driver variable inside foreach() fail, and what replaces global variables? (b) Define Spark scalability in one sentence.</div>
+        </div>
+        <div class="score-badge">0.0 / 1.0 pt</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          <span class="empty-ans">(Chưa trả lời)</span>
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét</div>
+          <ul>
+            <li>Phần (b) từng là câu hỏi <strong>2 điểm trong đề 2020</strong> (*"Résumez en une phrase ce qu'on entend par scalabilité dans Spark"*). Rất ngắn gọn nhưng dễ ăn trọn điểm nếu nhớ!</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 3, pp.13, 23–24 &amp; Exam 2020)</div>
+          <ul>
+            <li><strong>(a) Driver variable &amp; shared variables:</strong> Because RDD operations run distributed across worker nodes, normal Driver variables are <strong>serialized and copied</strong> to each node — workers only update their local copy, leaving the Driver's variable unchanged/inconsistent. Instead, Spark provides <strong>Broadcast variables</strong> (read-only, sent once per node) and <strong>Accumulators</strong> (mutable, safe to add to from workers, e.g. <code>LongAccumulator</code>).</li>
+            <li><strong>(b) Scalability (1 sentence):</strong> Scalability in Spark means that adding more nodes to the cluster increases storage and parallel computing capacity, allowing us to process larger datasets or reduce execution time.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q7 -->
+    <article class="q-card status-good" data-cat="good">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q7. Spark vs. Spark Streaming, DStream &amp; <code>local[2]</code></div>
+          <div class="q-prompt">Difference between Spark and Spark Streaming, what a DStream is internally, and why local[2] is needed for socketTextStream.</div>
+        </div>
+        <div class="score-badge">1.5 / 1.5 pts</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          Spark for Batch Mode, Spark Streaming for Streaming mode.<br />
+          DStream is a sequence of RDD slice in a period of time.<br />
+          We need 2 threads because one get the data, and one execute the function
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét</div>
+          <ul>
+            <li><strong>Rất chuẩn và ngắn gọn!</strong> Đủ cả 3 ý trọng tâm: batch vs streaming, DStream = chuỗi RDD theo chu kỳ thời gian (micro-batch), và 2 luồng (1 cho receiver nhận dữ liệu + 1 cho xử lý).</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 4, pp.2–4 &amp; Exam 2020)</div>
+          <ul>
+            <li><strong>Spark vs. Spark Streaming:</strong> Spark processes static datasets in batch mode (stored in HDFS/disk), whereas Spark Streaming processes live, continuous data streams in real time by slicing them into periodic micro-batches processed by the Spark engine.</li>
+            <li><strong>DStream:</strong> A Discretized Stream is internally a <strong>sequence of RDDs</strong>, where each RDD holds the data received during one batch time interval <code>T</code>.</li>
+            <li><strong><code>local[2]</code>:</strong> A receiver input DStream (like <code>socketTextStream</code>) requires a dedicated thread/core just to receive incoming data, so at least 1 additional thread/core is needed to process the batches.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q8 -->
+    <article class="q-card status-good" data-cat="good">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q8. Checkpointing &amp; <code>JavaStreamingContext.getOrCreate()</code></div>
+          <div class="q-prompt">Why is checkpointing required for stateful/windowed ops, and how does getOrCreate() enable recovery?</div>
+        </div>
+        <div class="score-badge">1.0 / 1.0 pt</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          Because the state must be saved some where. If not, when crash, all the state will be removed.<br /><br />
+          If the save dir already exist, it get, if it is the first time running, it creates
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét</div>
+          <ul>
+            <li><strong>Đạt trọn điểm!</strong> Đúng bản chất cơ chế lưu trạng thái vào reliable storage (disk/HDFS) để phục hồi sau crash và cách <code>getOrCreate()</code> hoạt động.</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 4, pp.13–14)</div>
+          <ul>
+            <li><strong>Why checkpointing is required:</strong> Stateful operations (<code>updateStateByKey</code>, <code>reduceByKeyAndWindow</code>) maintain state across batches; checkpointing periodically saves RDDs and execution metadata to reliable storage (e.g. HDFS) so state is not lost on failure (and lineage does not grow indefinitely).</li>
+            <li><strong><code>getOrCreate(dir, createFunc)</code>:</strong> On startup, it checks whether checkpoint data exists in <code>dir</code>. If yes, it recovers the <code>JavaStreamingContext</code> and previous state from the checkpoint; otherwise, it calls <code>createFunc</code> to initialize a new context.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== PART 2 ==================== -->
+    <div class="section-title">
+      <div>Part 2 — Spark Programming Problem (Batch)</div>
+      <span>3.75 / 7.0 pts</span>
+    </div>
+
+    <!-- Q9 -->
+    <article class="q-card status-partial" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q9. <code>PairFunction GetArtistDuration</code> + Total Duration per Artist</div>
+          <div class="q-prompt">Implement PairFunction GetArtistDuration extracting (artistid, duration) and write Spark code computing total listening duration per artist.</div>
+        </div>
+        <div class="score-badge">0.75 / 1.5 pts</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          <pre>static class GetArtistDuration implements PairFunction&lt;String, String, Integer&gt;{
+
+public Tuple2&lt;String, Integer&gt; call(String s){
+    String[] line = s.split(",");
+    artistid = line[2];
+    duration = Integer.parseInt(line[3]);
+    return new Tuple2&lt;&gt;(artistid, duration);
+}}</pre>
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét &amp; Chữa lỗi</div>
+          <ul>
+            <li><strong>Thiếu khai báo kiểu biến trong Java:</strong> <code>String artistid = line[2];</code> và <code>int duration = Integer.parseInt(line[3]);</code> (thiếu <code>String</code> và <code>int</code> sẽ lỗi biên dịch).</li>
+            <li><strong>Thiếu vế 2 của đề (-0.5):</strong> Bạn mới viết <code>PairFunction</code>, chưa viết đoạn code Spark gọi <code>mapToPair(...)</code> và <code>reduceByKey(...)</code> để tính tổng duration cho từng artist!</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn</div>
+          <pre>static class GetArtistDuration implements PairFunction&lt;String, String, Integer&gt; {
+    public Tuple2&lt;String, Integer&gt; call(String s) {
+        String[] fields = s.split(",");
+        String artistid = fields[2];
+        int duration = Integer.parseInt(fields[3]);
+        return new Tuple2&lt;String, Integer&gt;(artistid, duration);
+    }
+}
+
+JavaPairRDD&lt;String, Integer&gt; pairs = data.mapToPair(new GetArtistDuration());
+JavaPairRDD&lt;String, Integer&gt; totalDurations = pairs.reduceByKey((d1, d2) -&gt; d1 + d2);</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q10 -->
+    <article class="q-card status-partial" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q10. Top 3 Most-Listened Artists (<code>sortByKey</code> + <code>take</code>)</div>
+          <div class="q-prompt">Complete Q9 to find and display the top 3 most-listened artists globally by total listening duration.</div>
+        </div>
+        <div class="score-badge">0.75 / 1.5 pts</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          <pre>JavaPairRDD&lt;String, Integer&gt; pairArtist = data.mapToPair(new GetArtistDuration());
+
+JavaPairRDD&lt;Integer, String&gt; swapped = pairArtist.mapToPair(s -&gt; new Tuple2&lt;Integer, String&gt;(s._2, s._1));
+
+JavaPairRDD&lt;Integer, String&gt; sorted = swapped.sortByKey(false);
+JavaPairRDD&lt;I, S&gt; result = sorted.take(3);</pre>
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét &amp; Chữa lỗi</div>
+          <ul>
+            <li><strong>Điểm cộng:</strong> Tư duy đảo cặp <code>(artist, duration) → (duration, artist)</code> để dùng <code>sortByKey(false)</code> giảm dần là <strong>rất chính xác</strong>!</li>
+            <li><strong>Lỗi logic nghiêm trọng (-0.5):</strong> Bạn chạy trên <code>pairArtist</code> mà <strong>quên gọi <code>reduceByKey((a, b) -&gt; a + b)</code> trước</strong>! Kết quả hiện tại chỉ lấy 3 <em>lượt nghe đơn lẻ</em> dài nhất chứ không phải top 3 artist có <em>tổng thời lượng</em> lớn nhất.</li>
+            <li><strong>Lỗi kiểu trả về (-0.25):</strong> <code>take(3)</code> là <strong>Action</strong>, trả về <code>List&lt;Tuple2&lt;Integer, String&gt;&gt;</code> về Driver (không phải <code>JavaPairRDD</code>). Ngoài ra nên in kết quả ra màn hình theo yêu cầu "display".</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn</div>
+          <pre>// Continuing from totalDurations (after reduceByKey in Q9):
+JavaPairRDD&lt;Integer, String&gt; swapped =
+    totalDurations.mapToPair(t -&gt; new Tuple2&lt;Integer, String&gt;(t._2, t._1));
+
+JavaPairRDD&lt;Integer, String&gt; sorted = swapped.sortByKey(false);
+
+List&lt;Tuple2&lt;Integer, String&gt;&gt; top3 = sorted.take(3);
+for (Tuple2&lt;Integer, String&gt; t : top3) {
+    System.out.println("Artist: " + t._2 + " - Total duration: " + t._1);
+}</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q11 -->
+    <article class="q-card status-bad" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q11. Average Listening Duration per Playback per Artist</div>
+          <div class="q-prompt">Write a PairFunction (and explain what it returns) + Spark program computing the average listening duration per playback for each artist.</div>
+        </div>
+        <div class="score-badge">0.5 / 2.0 pts</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          <pre>static class PlayBack implements PairFunction&lt;Tuple2&lt;String, Integer&gt;, Integer, Integer&gt;{
+public Tuple2&lt;Integer, Integer&gt; call(Tuple2&lt;String, Integer&gt; artist){
+    JavaPairRDD&lt;String, tuple2&lt;i, i&gt;&gt; playback = artist.mapToPair(s -&gt; new Tuple2&lt;&gt;(s._1, new tuple2&lt;&gt;(s._2, 1)));
+    JavaPairRDD&lt;String, tuple2&lt;i, i&gt;&gt; reduced = playback.reduceByKey((v1, v2) -&gt; v1._2 + v2._2);
+    return reduced
+}}
+
+JavaPairRDD&lt;String, tuple2&lt;i, i&gt;&gt; reduced = lines.mapToPair(new PlayBack());
+JavaPairRDD&lt;String, Double&gt; result = reduced.mapValues(v -&gt; v._1 / v._2);</pre>
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét &amp; Chữa lỗi</div>
+          <ul>
+            <li><strong>Điểm cộng (+0.5):</strong> Bạn nhớ được mẹo đóng gói <code>(duration, 1)</code> và dùng <code>mapValues(v -&gt; v._1 / v._2)</code> ở cuối!</li>
+            <li><strong>Lỗi cốt lõi #1 — Viết phép toán RDD bên trong <code>PairFunction.call()</code>:</strong> Hàm <code>call()</code> chỉ xử lý <strong>1 phần tử duy nhất</strong> (1 dòng <code>String s</code> từ <code>data</code>) và trả về <strong>1 cặp <code>Tuple2</code></strong>. Không thể gọi <code>artist.mapToPair()</code> hay <code>reduceByKey()</code> bên trong <code>call()</code>!</li>
+            <li><strong>Lỗi cốt lõi #2 — Sai công thức <code>reduceByKey</code>:</strong> Bạn viết <code>(v1, v2) -&gt; v1._2 + v2._2</code> chỉ cộng số đếm (và trả về <code>Integer</code> thay vì <code>Tuple2&lt;Integer, Integer&gt;</code>). Phải cộng <strong>cả 2 thành phần</strong>: tổng duration <code>v1._1 + v2._1</code> và tổng số lượt nghe <code>v1._2 + v2._2</code>.</li>
+            <li><strong>Lỗi #3 — Chia số nguyên:</strong> <code>v._1 / v._2</code> là chia 2 số <code>Integer</code> nên sẽ bị làm tròn xuống; muốn ra <code>Double</code> phải ép kiểu <code>(double) v._1 / v._2</code>.</li>
+            <li><strong>Thiếu giải thích:</strong> Đề yêu cầu giải thích ngắn gọn <code>PairFunction</code> trả về gì.</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Slide 3, p.32 &amp; Exam 2018)</div>
+          <p style="margin-bottom: 6px;">
+            <strong>Explanation:</strong> For each input line, <code>GetArtistDurationCount</code> returns a key-value pair <code>(artistid, (duration, 1))</code>, where the key is the artist ID and the value is a <code>Tuple2</code> containing the playback duration and a count of <code>1</code> (representing 1 playback).
+          </p>
+          <pre>static class GetArtistDurationCount
+        implements PairFunction&lt;String, String, Tuple2&lt;Integer, Integer&gt;&gt; {
+    public Tuple2&lt;String, Tuple2&lt;Integer, Integer&gt;&gt; call(String s) {
+        String[] fields = s.split(",");
+        String artistid = fields[2];
+        int duration = Integer.parseInt(fields[3]);
+        return new Tuple2&lt;String, Tuple2&lt;Integer, Integer&gt;&gt;(
+            artistid, new Tuple2&lt;Integer, Integer&gt;(duration, 1)
+        );
+    }
+}
+
+JavaPairRDD&lt;String, Tuple2&lt;Integer, Integer&gt;&gt; pairs =
+    data.mapToPair(new GetArtistDurationCount());
+
+JavaPairRDD&lt;String, Tuple2&lt;Integer, Integer&gt;&gt; totals =
+    pairs.reduceByKey((t1, t2) -&gt; new Tuple2&lt;Integer, Integer&gt;(t1._1 + t2._1, t1._2 + t2._2));
+
+JavaPairRDD&lt;String, Double&gt; avgDuration =
+    totals.mapValues(t -&gt; (double) t._1 / t._2);</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q12 -->
+    <article class="q-card status-partial" data-cat="fix">
+      <div class="q-head">
+        <div>
+          <div class="q-title">Q12. Number of Distinct Users per Artist (<code>distinct</code>)</div>
+          <div class="q-prompt">Write the Spark program computing, for each artist, the number of distinct users who have listened to them.</div>
+        </div>
+        <div class="score-badge">1.75 / 2.0 pts</div>
+      </div>
+      <div class="q-body">
+        <div class="block block-student">
+          <div class="block-label">📝 Bài làm của bạn</div>
+          <pre>// PairFunction for extract artist, user: ...
+
+JavaPairRDD&lt;String, String&gt; distinct = pairAbove.distinct();
+JavaPairRDD&lt;String, Integer&gt; art = distinct.mapToPair(s -&gt; new Tuple2&lt;&gt;(s._1, 1));
+JavaPairRDD&lt;String, Integer&gt; result = art.reduceByKey((v1,v2) -&gt; v1 + v2);</pre>
+        </div>
+        <div class="block block-feedback">
+          <div class="block-label">🔍 Nhận xét &amp; Chữa lỗi</div>
+          <ul>
+            <li><strong>Thuật toán chuẩn 100%!</strong> Trích cặp <code>(artistid, userid)</code> → <code>distinct()</code> để loại trùng cặp → biến mỗi cặp duy nhất thành <code>(artistid, 1)</code> → <code>reduceByKey</code> cộng tổng. Đây chính là dạng bài 4 điểm cuối đề 2020!</li>
+            <li><strong>Trừ nhẹ (-0.25):</strong> Đi thi nhớ viết đầy đủ dòng tạo <code>pairAbove</code> bằng lambda (chỉ mất 1 dòng), đừng để <code>// ...</code> để ăn trọn điểm tuyệt đối.</li>
+          </ul>
+        </div>
+        <div class="block block-answer">
+          <div class="block-label">✅ Đáp án chuẩn (Exam 2020)</div>
+          <pre>JavaPairRDD&lt;String, String&gt; artistUsers =
+    data.mapToPair(s -&gt; new Tuple2&lt;String, String&gt;(s.split(",")[2], s.split(",")[0]));
+
+JavaPairRDD&lt;String, String&gt; uniqueArtistUsers = artistUsers.distinct();
+
+JavaPairRDD&lt;String, Integer&gt; ones =
+    uniqueArtistUsers.mapToPair(t -&gt; new Tuple2&lt;String, Integer&gt;(t._1, 1));
+
+JavaPairRDD&lt;String, Integer&gt; distinctUsersPerArtist =
+    ones.reduceByKey((v1, v2) -&gt; v1 + v2);</pre>
+        </div>
+      </div>
+    </article>
+
+    <div class="skipped-note">
+      ⏭ <strong>Part 3 — Spark Streaming Problem (Q13–Q14, 3 pts)</strong> đã được bỏ qua theo yêu cầu của bạn. Khi nào bạn muốn ôn phần code Streaming thì nhắn mình nhé!
+    </div>
+
+  </div>
+
+  <script>
+    function filterCards(mode, btn) {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".q-card").forEach(card => {
+        const cat = card.getAttribute("data-cat");
+        if (mode === "all" || mode === cat) {
+          card.classList.remove("hidden");
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
